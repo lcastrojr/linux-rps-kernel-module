@@ -38,9 +38,15 @@ The design also introduced several important operating systems considerations:
 - **Synchronization:** A mutex protects shared game state from overlapping access. This matters because multiple processes can interact with a device concurrently.
 - **Module lifecycle:** Loading and unloading the module requires attention to registration and cleanup of kernel resources.
 
-## 3. The hardest bug
+## 3. The hardest challenge: preserving game state
 
-*Draft pending: document a real debugging experience, what went wrong, how I investigated it, and how I verified the fix.*
+One of the challenges I focused on was making sure the game remembered its score between rounds. I wanted a player to be able to make a move, read the result from `/dev/rps`, and continue playing without losing the accumulated score. The score should only be cleared when the game is explicitly reset.
+
+This required me to think about the difference between an ordinary file and a character device. The device file provides an interface to the module; the actual game state is maintained in kernel memory, not stored as text in a regular file. The state needs to remain available independently of individual reads and writes, while synchronization protects shared data from concurrent access.
+
+I verified the behavior in my Debian virtual machine. When I submitted rock and the computer chose scissors, the result showed a win and the win count increased to one. I also tested an invalid move (`lizard`) and confirmed that it returned an invalid-argument error without changing the score. Finally, I reset the game and verified that both the previous round's results and accumulated scores returned to their initial values.
+
+This taught me that correctness is not just about calculating the result of a single round. It is also about maintaining consistent state as different operations interact with the same kernel device, including handling invalid input without changing valid data.
 
 ## 4. Show it working
 
