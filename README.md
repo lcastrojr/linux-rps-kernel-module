@@ -50,7 +50,7 @@ When I revisited the project, I tested this behavior in my Debian VM by playing 
 
 What stood out to me was that something as simple as keeping a score can teach you a lot about how Linux manages memory and how applications communicate with the kernel. I came away with a better understanding of why the lifetime of data is just as important as the game logic itself.
 
-## 4. Show it working
+## 4. Demonstration and validation
 
 **[Watch the 61-second terminal demonstration](./rps-kernel-module-demo.mp4)**
 
@@ -65,11 +65,7 @@ Recorded in my Debian virtual machine, the demonstration follows the module from
 
 The invalid-input test demonstrates that a rejected write does not alter the existing game state. The final check confirms that unloading the module removes its device interface.
 
-## 5. A closer look at the implementation
-
-This portfolio uses a high-level architecture explanation rather than publishing the project implementation.
-
-## 6. What I would do differently
+## 5. What I would do differently
 
 If I were to build this project again, I would focus more on security, concurrent access, and understanding the kernel before writing the implementation.
 
@@ -79,7 +75,7 @@ If I were to build this project again, I would focus more on security, concurren
 
 This project helped me appreciate that working code is only part of systems development. Understanding its behavior, validating its assumptions, and considering who can access it are equally important.
 
-## 7. Technical skills
+## 6. Technical skills
 
 - C programming
 - Linux kernel modules and character devices
