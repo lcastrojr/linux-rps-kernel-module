@@ -40,15 +40,15 @@ The design also introduced several important operating systems considerations:
 
 ## 3. My biggest challenge: keeping the score between rounds
 
-When I first worked on this project, one thing I wanted to get right was making sure the game remembered the score. I wanted to be able to play a round, read the result, and play again without starting over. Revisiting the project after the semester helped me understand why that simple requirement matters so much in kernel programming.
+One of the challenges I focused on was making sure the game remembered the score. I wanted to be able to play a round, read the result, and play again without starting over.
 
-One potential bug I considered was what would happen if the score were stored only in the memory associated with an open device. Every time I use `echo` to make a move or `cat` to read the result, the device gets opened and closed. If the entire score belonged to that individual open instance, closing the device could discard the score before the next round. If I encountered that behavior, I would first check whether reading the device changed the state, then investigate where the score was allocated and when its memory was released.
+The part that I needed to understand was the lifetime of the game state. Each time I used `echo` to submit a move or `cat` to read the result, Linux opened and closed the device. Keeping the score tied to a single open instance would cause it to disappear when that instance was closed. The key distinction was separating data that belongs to an individual open device from data that needs to remain available across multiple device accesses.
 
-The important design distinction is that temporary per-open data and shared game state have different lifetimes. The score belongs in shared kernel memory that remains available across separate device accesses, while a mutex helps protect the shared state when multiple processes interact with it. The device file is the interface to that state, not the place where the score is stored as ordinary text.
+In my design, the score is maintained in shared kernel memory, independently of individual reads and writes. A mutex protects the shared state when multiple processes access the device. This also helped me understand that `/dev/rps` is an interface to the game, not an ordinary file containing the score.
 
-To verify the actual behavior, I played three rounds in my Debian VM and read the score after each one. The counters accumulated correctly. I also submitted an invalid move and confirmed that it returned an error without changing the score. Finally, I reset the game and confirmed that all counters returned to zero.
+When I revisited the project, I tested this behavior in my Debian VM by playing three rounds and reading the score after each one. The counters accumulated correctly even across separate commands. I then submitted an invalid move and checked that the error did not change the existing game state. Finally, I reset the game and verified that the counters returned to zero.
 
-What stood out to me was that something as simple as keeping a score can teach you a lot about how Linux manages memory and how applications communicate with the kernel. It helped me understand why managing the lifetime of data is just as important as writing the game logic itself.
+What stood out to me was that something as simple as keeping a score can teach you a lot about how Linux manages memory and how applications communicate with the kernel. I came away with a better understanding of why the lifetime of data is just as important as the game logic itself.
 
 ## 4. Show it working
 
