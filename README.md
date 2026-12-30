@@ -50,7 +50,18 @@ This taught me that correctness is not just about calculating the result of a si
 
 ## 4. Show it working
 
-*Draft pending: add a demonstration of loading the module, verifying the device, interacting with it from user space, and unloading the module. Include actual terminal output or screenshots with identifying information removed.*
+**[Watch the 61-second terminal demonstration](./rps-kernel-module-demo.mp4)**
+
+Recorded in my Debian virtual machine, the demonstration follows the module from initialization to cleanup:
+
+| Time | Demonstration |
+| --- | --- |
+| 0:00–0:26 | Load the module and verify that it is listed and that `/dev/rps` exists. |
+| 0:26–0:41 | Read the initial state, play three rounds, and observe the cumulative score. |
+| 0:41–0:52 | Submit an invalid move, verify the error and unchanged score, then reset the game. |
+| 0:52–1:01 | Unload the module and confirm that the device is no longer available. |
+
+The invalid-input test demonstrates that a rejected write does not alter the existing game state. The final check confirms that unloading the module removes its device interface.
 
 ## 5. A closer look at the implementation
 
