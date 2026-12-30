@@ -40,11 +40,11 @@ The design also introduced several important operating systems considerations:
 
 ## 3. The hardest challenge: preserving game state
 
-One of the challenges I focused on was making sure the game remembered its score between rounds. I wanted a player to be able to make a move, read the result from `/dev/rps`, and continue playing without losing the accumulated score. The score should only be cleared when the game is explicitly reset.
+One of the challenges I focused on was making sure the game remembered its score between rounds. I wanted a player to be able to make a move, read the result from `/dev/rps`, and continue playing without losing the accumulated score. While the module is loaded, the score should persist until the game is explicitly reset.
 
 This required me to think about the difference between an ordinary file and a character device. The device file provides an interface to the module; the actual game state is maintained in kernel memory, not stored as text in a regular file. The state needs to remain available independently of individual reads and writes, while synchronization protects shared data from concurrent access.
 
-I verified the behavior in my Debian virtual machine. When I submitted rock and the computer chose scissors, the result showed a win and the win count increased to one. I also tested an invalid move (`lizard`) and confirmed that it returned an invalid-argument error without changing the score. Finally, I reset the game and verified that both the previous round's results and accumulated scores returned to their initial values.
+I verified the behavior in my Debian virtual machine. In the recorded demonstration, when I submitted rock and the computer chose paper, the result showed a loss and the loss count increased to one. I also tested an invalid move (`lizard`) and confirmed that it returned an invalid-argument error without changing the score. Finally, I reset the game and verified that both the previous round's results and accumulated scores returned to their initial values.
 
 This taught me that correctness is not just about calculating the result of a single round. It is also about maintaining consistent state as different operations interact with the same kernel device, including handling invalid input without changing valid data.
 
@@ -69,7 +69,13 @@ This portfolio uses a high-level architecture explanation rather than publishing
 
 ## 6. What I would do differently
 
-*Draft pending: reflect on improvements informed by my actual experience developing and testing the module.*
+If I were to build this project again, I would focus more on security, concurrent access, and understanding the kernel before writing the implementation.
+
+- **Device permissions:** The current device allows all local users to read and write to it. I would explore restricting access to an authorized user or group, following the principle of least privilege. This is especially relevant to my interest in cybersecurity.
+- **Concurrent access:** I used a mutex to protect shared game state, but I would spend more time testing simultaneous access from multiple processes to verify that scores and results remain consistent. Implementing synchronization and validating it under concurrent workloads are two different things.
+- **Development process:** I would spend more time understanding how device files, kernel memory, and file operations work together before implementing the module. Revisiting the project helped me connect the Linux concepts I learned in class to the behavior I could actually observe in the terminal.
+
+This project helped me appreciate that working code is only part of systems development. Understanding its behavior, validating its assumptions, and considering who can access it are equally important.
 
 ## 7. Technical skills
 
